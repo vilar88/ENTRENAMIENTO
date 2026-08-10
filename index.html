@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Entrenos">
+<meta name="theme-color" content="#0f1117">
+<link rel="manifest" href="./manifest.json">
+<title>Entrenos</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#e2e4e9;padding:env(safe-area-inset-top) 0 0}
+#app{height:calc(100% - 56px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 40px;max-width:480px;margin:0 auto}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input,textarea,select{font-family:inherit;outline:none}
+.main-title{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+.subtitle{font-size:13px;color:#7a7f8a;margin-top:2px}
+.card{background:#181a22;border:1px solid #2a2d38;border-radius:12px;padding:16px;margin-top:12px}
+.card-title{font-weight:700;font-size:15px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid #2a2d38;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;background:#1e2029;color:#9a9fac;transition:all .15s}
+.chip.on{background:var(--gc)11;border-color:var(--gc);color:var(--gc)}
+.btn-primary{width:100%;border-radius:10px;padding:13px;font-size:15px;font-weight:700;color:#fff;transition:opacity .15s;margin-top:16px}
+.btn-primary:disabled{opacity:.35}
+.btn-sm{border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;color:#fff}
+.group-label{font-weight:700;font-size:14px;margin:18px 0 8px;display:flex;align-items:center;gap:6px}
+.ex-row{width:100%;display:flex;justify-content:space-between;align-items:center;background:#181a22;border:1px solid #2a2d38;border-left:3px solid var(--gc);border-radius:10px;padding:12px 14px;margin-bottom:6px;text-align:left;color:#e2e4e9}
+.ex-row .name{font-weight:600;font-size:14px}
+.ex-row .meta{font-size:12px;color:#7a7f8a;margin-top:2px}
+.ex-row .arrow{font-size:20px}
+.hist-row{width:100%;display:flex;justify-content:space-between;align-items:center;background:#181a22;border:1px solid #2a2d38;border-radius:10px;padding:12px 14px;margin-bottom:6px;text-align:left;color:#e2e4e9}
+.hist-row .date{font-weight:600;font-size:14px}
+.hist-row .info{font-size:12px;color:#7a7f8a;margin-top:2px}
+.back-btn{background:none;color:#4a9eff;font-size:14px;font-weight:600;padding:0;margin-bottom:12px}
+.sess-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sess-title{font-weight:800;font-size:20px}
+.sess-time{font-size:12px;color:#7a7f8a}
+.btn-finish{background:#22c55e;color:#fff;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:700}
+.notes-area{width:100%;background:#181a22;border:1px solid #2a2d38;border-radius:10px;padding:10px 12px;color:#e2e4e9;font-size:13px;resize:vertical;margin-bottom:12px}
+.ex-title{font-weight:800;font-size:22px;margin-bottom:2px}
+.ex-sub{font-size:12px;color:#7a7f8a;margin-bottom:4px}
+.set-row{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #1e2029;font-size:14px}
+.set-row .sn{font-weight:600;color:#9a9fac;min-width:36px}
+.set-row .sw{font-weight:600;min-width:56px}
+.set-row .sr{min-width:40px}
+.set-row .sf{min-width:24px}
+.set-row .sl{font-size:12px;color:#5f6470}
+.input-label{font-size:13px;color:#9a9fac;margin-bottom:6px}
+.section-label{font-size:11px;color:#5f6470;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.input-group{margin-bottom:18px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:6px}
+.step-btn{width:46px;height:42px;border-radius:8px;border:1px solid #2a2d38;background:#1e2029;color:#e2e4e9;font-size:13px;font-weight:600}
+.num-input{width:74px;height:46px;border-radius:8px;border:1px solid #3a3d48;background:#0f1117;color:#fff;font-size:20px;font-weight:700;text-align:center}
+.feel-row{display:flex;gap:6px;justify-content:center}
+.feel-btn{border:1.5px solid #2a2d38;border-radius:10px;padding:8px 4px;width:58px;background:#1e2029;text-align:center;transition:all .15s}
+.feel-btn.on{transform:scale(1.12)}
+.feel-btn .emoji{font-size:22px}
+.feel-btn .label{font-size:9px;margin-top:2px}
+.timer-bar{display:flex;align-items:center;justify-content:center;gap:12px;background:#181a22;border:1px solid #2a2d38;border-radius:10px;padding:10px;margin-top:10px}
+.timer-display{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;min-width:60px;text-align:center}
+.timer-btn{width:40px;height:40px;border-radius:50%;font-size:18px;border:1px solid #2a2d38;background:#1e2029;color:#e2e4e9}
+.suggestion{display:flex;align-items:center;gap:10px;background:#fbbf2418;border:1px solid #fbbf2444;border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:13px}
+.suggestion.up{background:#22c55e18;border-color:#22c55e44}
+.suggestion.down{background:#ef444418;border-color:#ef444444}
+.suggestion .icon{font-size:20px;flex-shrink:0}
+.suggestion .text{flex:1}
+.suggestion button{background:none;font-size:12px;font-weight:700;padding:6px 10px;border-radius:6px;flex-shrink:0}
+.suggestion.up button{color:#22c55e}
+.suggestion.down button{color:#ef4444}
+.trend{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px;margin-left:6px}
+.trend.up{background:#22c55e22;color:#22c55e}
+.trend.down{background:#ef444422;color:#ef4444}
+.trend.flat{background:#fbbf2422;color:#fbbf24}
+.prog-ex{background:#181a22;border:1px solid #2a2d38;border-radius:10px;padding:14px;margin-bottom:8px}
+.prog-ex .title{font-weight:700;font-size:14px;margin-bottom:8px}
+.prog-history{display:flex;gap:4px;margin-top:8px;align-items:flex-end;height:40px}
+.prog-col{flex:1;border-radius:3px 3px 0 0;min-width:6px;transition:height .3s}
+.nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:#181a22;border-top:1px solid #2a2d38;display:flex;justify-content:center;gap:0;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;max-width:160px;background:none;color:#5f6470;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.nav button.on{color:#4a9eff}
+.nav button .ni{font-size:20px}
+.plan-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1e2029}
+.plan-row .name{flex:1;font-size:14px}
+.plan-row .weight{font-size:13px;color:#7a7f8a}
+.btn-remove{background:none;color:#ef4444;font-size:18px;padding:4px 8px}
+.add-form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.add-form input{background:#0f1117;border:1px solid #2a2d38;border-radius:8px;padding:8px 10px;color:#e2e4e9;font-size:13px;flex:1;min-width:80px}
+.delete-zone{text-align:center;margin-top:20px}
+.btn-delete{background:none;color:#ef4444;font-size:13px;font-weight:600;padding:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="nav">
+  <button id="nav-home" class="on" onclick="goTab('home')"><span class="ni">🏠</span>Entreno</button>
+  <button id="nav-progress" onclick="goTab('progress')"><span class="ni">📈</span>Progresión</button>
+  <button id="nav-plan" onclick="goTab('plan')"><span class="ni">📋</span>Plan</button>
+</div>
+<script>
+const DEFAULT_GROUPS=[
+{id:"squat",name:"Sentadillas",icon:"🦵",color:"#4a9eff",exercises:[
+{id:"smith",name:"Sentadilla Smith",dw:70,dr:6},{id:"libre",name:"Sentadilla Libre",dw:60,dr:10},
+{id:"frontal",name:"Sentadilla Frontal",dw:50,dr:8},{id:"sissy",name:"Sissy Squat",dw:0,dr:12}]},
+{id:"uni",name:"Unilaterales",icon:"🏃",color:"#34d399",exercises:[
+{id:"lunge",name:"Zancada / Lunge",dw:30,dr:12},{id:"bulgara",name:"Búlgara",dw:10,dr:10,ps:1},
+{id:"stepup",name:"Step Up",dw:25,dr:10}]},
+{id:"iso",name:"Aislamiento pierna",icon:"⚙️",color:"#c084fc",exercises:[
+{id:"isquios",name:"Isquiotibiales",dw:25,dr:10},{id:"legext",name:"Leg Extension",dw:30,dr:10}]},
+{id:"hip",name:"Cadera / Posterior",icon:"🔥",color:"#f59e0b",exercises:[
+{id:"dl",name:"Peso Muerto",dw:70,dr:10},{id:"rdl",name:"RDL",dw:45,dr:10},
+{id:"hipthrust",name:"Hip Thrust",dw:50,dr:12}]},
+{id:"pull",name:"Tirón / Espalda",icon:"💪",color:"#2dd4bf",exercises:[
+{id:"dominadas",name:"Dominadas",dw:0,dr:7,note:"Banda amarilla"},{id:"jalon",name:"Jalón al pecho",dw:52,dr:8},
+{id:"remo",name:"Remo",dw:53,dr:8},{id:"remoinv",name:"Remo Invertido",dw:40,dr:15},
+{id:"facepull",name:"Face Pull",dw:6,dr:12},{id:"pullover",name:"Pullover",dw:15,dr:10},
+{id:"biceps",name:"Curl Bíceps",dw:7,dr:10,ps:1}]},
+{id:"push",name:"Empuje / Press",icon:"🏋️",color:"#fb7185",exercises:[
+{id:"pressmil",name:"Press Militar",dw:25,dr:8},{id:"pressmildb",name:"Press Militar (manc.)",dw:17,dr:8,ps:1},
+{id:"bench",name:"Press Banca",dw:40,dr:10},{id:"benchdb",name:"Press Banca (manc.)",dw:17,dr:10,ps:1},
+{id:"flexiones",name:"Flexiones",dw:0,dr:15},{id:"elev",name:"Elevaciones laterales",dw:7,dr:12,ps:1}]}
+];
+const FEELS=[
+{v:1,l:"Muy fácil",e:"😴",c:"#60a5fa"},{v:2,l:"Fácil",e:"😊",c:"#34d399"},
+{v:3,l:"Normal",e:"😐",c:"#fbbf24"},{v:4,l:"Duro",e:"😤",c:"#f97316"},
+{v:5,l:"Al límite",e:"🥵",c:"#ef4444"}];
+
+let GROUPS=JSON.parse(localStorage.getItem("wk-plan"))||JSON.parse(JSON.stringify(DEFAULT_GROUPS));
+let sessions=JSON.parse(localStorage.getItem("wk-sessions")||"[]");
+let selGroups=[],curSession=null,activeEx=null,detailIdx=null;
+let logW=0,logR=1,logF=3;
+let timerSec=90,timerRunning=false,timerInterval=null,timerLeft=0;
+let tab="home";
+const $=id=>document.getElementById(id);
+const saveSessions=()=>localStorage.setItem("wk-sessions",JSON.stringify(sessions));
+const savePlan=()=>localStorage.setItem("wk-plan",JSON.stringify(GROUPS));
+const app=document.getElementById("app");
+
+function getExHistory(exId){
+  const entries=[];
+  sessions.forEach(s=>{s.exercises.forEach(ex=>{
+    if(ex.id===exId&&ex.sets.length>0){
+      const maxW=Math.max(...ex.sets.map(s=>s.w));
+      const avgF=ex.sets.reduce((a,s)=>a+s.f,0)/ex.sets.length;
+      entries.push({date:s.date,maxW,avgF,sets:ex.sets.length});}});});
+  return entries.reverse();
+}
+function getTrend(exId){
+  const h=getExHistory(exId);if(h.length<2)return"none";
+  const r=h.slice(-3),f=r[0].maxW,l=r[r.length-1].maxW;
+  return l>f?"up":l<f?"down":"flat";
+}
+function getSuggestion(exId){
+  const h=getExHistory(exId);if(h.length<2)return null;
+  const avg=h.slice(-2).reduce((a,e)=>a+e.avgF,0)/2;
+  if(avg<=2)return{type:"up",text:"Llevas 2+ sesiones cómodo. Prueba a subir peso."};
+  if(avg>=4.5)return{type:"down",text:"Vas muy al límite. Valora bajar peso o reps."};
+  return null;
+}
+function getLastWeight(exId){
+  for(let i=0;i<sessions.length;i++){const ex=sessions[i].exercises.find(e=>e.id===exId);
+    if(ex&&ex.sets.length>0)return ex.sets[ex.sets.length-1].w;}return null;
+}
+function getLastReps(exId){
+  for(let i=0;i<sessions.length;i++){const ex=sessions[i].exercises.find(e=>e.id===exId);
+    if(ex&&ex.sets.length>0)return ex.sets[ex.sets.length-1].r;}return null;
+}
+
+window.goTab=t=>{
+  if(curSession&&t!=="home"){if(!confirm("Sesión en curso. ¿Salir?"))return;curSession=null;activeEx=null;stopTimer();}
+  tab=t;detailIdx=null;activeEx=null;
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("on"));
+  $("nav-"+t).classList.add("on");render();
+};
+
+function render(){
+  if(tab==="progress")return renderProgress();
+  if(tab==="plan")return renderPlan();
+  if(activeEx!==null&&curSession)return renderLogger();
+  if(detailIdx!==null)return renderDetail();
+  if(curSession)return renderSession();
+  renderHome();
+}
+
+function renderHome(){
+  let h='<div class="main-title">Entrenos</div><div class="subtitle">Registro de sesiones</div>';
+  h+='<div class="card"><div class="card-title">Nueva sesión</div>';
+  h+='<div style="font-size:13px;color:#9a9fac;margin-bottom:12px">Selecciona los grupos de hoy:</div><div class="chips">';
+  GROUPS.forEach(g=>{const on=selGroups.includes(g.id);
+    h+='<button class="chip'+(on?' on':'')+'" style="--gc:'+g.color+'" onclick="toggleGroup(\''+g.id+'\')">'+g.icon+' '+g.name+'</button>';});
+  h+='</div><button class="btn-primary" style="background:#4a9eff" '+(selGroups.length===0?'disabled':'')+' onclick="startSession()">Empezar sesión →</button></div>';
+  if(sessions.length>0){
+    h+='<div style="margin-top:24px"><div class="card-title">Historial</div>';
+    sessions.slice(0,30).forEach((s,i)=>{
+      const d=new Date(s.date);
+      const ds=d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"});
+      const ts=s.exercises.reduce((a,e)=>a+e.sets.length,0);
+      const ue=s.exercises.filter(e=>e.sets.length>0).length;
+      const icons=s.groups.map(gid=>{const g=GROUPS.find(x=>x.id===gid);return g?g.icon:""}).join(" ");
+      h+='<button class="hist-row" onclick="showDetail('+i+')"><div><div class="date">'+ds+'</div><div class="info">'+ue+' ejercicios · '+ts+' series</div></div><div style="font-size:16px">'+icons+'</div></button>';
+    });h+='</div>';}
+  app.innerHTML=h;
+}
+
+window.toggleGroup=id=>{const i=selGroups.indexOf(id);if(i>=0)selGroups.splice(i,1);else selGroups.push(id);render()};
+window.startSession=()=>{
+  if(!selGroups.length)return;const exercises=[];
+  selGroups.forEach(gid=>{const g=GROUPS.find(x=>x.id===gid);
+    g.exercises.forEach(ex=>{const lw=getLastWeight(ex.id),lr=getLastReps(ex.id);
+      exercises.push({...ex,dw:lw!==null?lw:ex.dw,dr:lr!==null?lr:ex.dr,groupId:gid,groupColor:g.color,sets:[]});});});
+  curSession={id:Date.now(),date:new Date().toISOString(),groups:[...selGroups],exercises,notes:""};
+  selGroups=[];render();
+};
+
+function renderSession(){
+  const t=new Date(curSession.date).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+  let h='<div class="sess-header"><div><div class="sess-title">Sesión en curso</div><div class="sess-time">Inicio: '+t+'</div></div><button class="btn-finish" onclick="finishSession()">Terminar ✓</button></div>';
+  h+='<textarea class="notes-area" rows="2" placeholder="Notas de la sesión..." oninput="curSession.notes=this.value">'+curSession.notes+'</textarea>';
+  curSession.groups.forEach(gid=>{const g=GROUPS.find(x=>x.id===gid);
+    h+='<div class="group-label" style="color:'+g.color+'">'+g.icon+' '+g.name+'</div>';
+    curSession.exercises.forEach((ex,i)=>{if(ex.groupId!==gid)return;
+      const done=ex.sets.length>0,last=done?ex.sets[ex.sets.length-1]:null;
+      const meta=done?ex.sets.length+' serie'+(ex.sets.length>1?'s':'')+' · último: '+last.w+' kg × '+last.r
+        :'Ref: '+(ex.dw>0?ex.dw+' kg':'—')+' × '+ex.dr;
+      const trend=getTrend(ex.id);
+      const th=trend==="up"?'<span class="trend up">↑</span>':trend==="down"?'<span class="trend down">↓</span>':trend==="flat"?'<span class="trend flat">=</span>':"";
+      h+='<button class="ex-row" style="--gc:'+g.color+'" onclick="openEx('+i+')"><div><div class="name">'+ex.name+th+'</div><div class="meta">'+meta+'</div></div><div class="arrow" style="color:'+(done?"#22c55e":"#3a3d48")+'">'+(done?"✓":"›")+'</div></button>';
+    });});
+  app.innerHTML=h;
+}
+
+window.openEx=i=>{activeEx=i;const ex=curSession.exercises[i];
+  const last=ex.sets.length?ex.sets[ex.sets.length-1]:null;
+  logW=last?last.w:ex.dw;logR=last?last.r:ex.dr;logF=3;stopTimer();render();};
+
+window.finishSession=()=>{
+  const total=curSession.exercises.reduce((a,e)=>a+e.sets.length,0);
+  if(total===0&&!confirm("Sin series registradas. ¿Descartar?"))return;
+  if(total>0){curSession.finished=new Date().toISOString();sessions.unshift(curSession);saveSessions();
+    curSession.exercises.forEach(ex=>{if(ex.sets.length>0){const ls=ex.sets[ex.sets.length-1];
+      GROUPS.forEach(g=>{const pe=g.exercises.find(e=>e.id===ex.id);if(pe){pe.dw=ls.w;pe.dr=ls.r;}});};});
+    savePlan();}
+  curSession=null;activeEx=null;render();
+};
+
+function renderLogger(){
+  const ex=curSession.exercises[activeEx];const g=GROUPS.find(x=>x.id===ex.groupId);
+  const col=g?g.color:"#4a9eff";const sug=getSuggestion(ex.id);
+  let h='<button class="back-btn" onclick="closeEx()">← Volver</button>';
+  h+='<div class="ex-title" style="color:'+col+'">'+ex.name+'</div>';
+  if(ex.ps)h+='<div class="ex-sub">Por lado / por mano</div>';
+  if(ex.note)h+='<div class="ex-sub">'+ex.note+'</div>';
+  if(sug)h+='<div class="suggestion '+sug.type+'"><span class="icon">'+(sug.type==="up"?"💡":"⚠️")+'</span><span class="text">'+sug.text+'</span><button onclick="applySug(\''+sug.type+'\')">'+(sug.type==="up"?"+2.5 kg":"−2.5 kg")+'</button></div>';
+  if(ex.sets.length){h+='<div style="margin:14px 0 18px"><div class="section-label">Series registradas</div>';
+    ex.sets.forEach((s,j)=>{const f=FEELS.find(x=>x.v===s.f);
+      h+='<div class="set-row"><span class="sn">#'+(j+1)+'</span><span class="sw">'+(s.w>0?s.w+' kg':'—')+'</span><span class="sr">× '+s.r+'</span><span class="sf">'+(f?f.e:'')+'</span><span class="sl">'+(f?f.l:'')+'</span></div>';});
+    h+='</div>';}
+  h+='<div class="card"><div class="section-label">Nueva serie</div>';
+  h+='<div class="input-group"><div class="input-label">Peso (kg)</div><div class="stepper"><button class="step-btn" onclick="adjW(-5)">−5</button><button class="step-btn" onclick="adjW(-2.5)">−2.5</button><input class="num-input" type="number" value="'+logW+'" onchange="logW=Math.max(0,+this.value)"><button class="step-btn" onclick="adjW(2.5)">+2.5</button><button class="step-btn" onclick="adjW(5)">+5</button></div></div>';
+  h+='<div class="input-group"><div class="input-label">Repeticiones</div><div class="stepper"><button class="step-btn" onclick="adjR(-1)">−1</button><input class="num-input" type="number" value="'+logR+'" onchange="logR=Math.max(1,+this.value)"><button class="step-btn" onclick="adjR(1)">+1</button></div></div>';
+  h+='<div class="input-group"><div class="input-label">Sensación</div><div class="feel-row">';
+  FEELS.forEach(f=>{const on=logF===f.v;
+    h+='<button class="feel-btn'+(on?' on':'')+'" style="border-color:'+(on?f.c:'#2a2d38')+';background:'+(on?f.c+'33':'#1e2029')+'" onclick="logF='+f.v+';render()"><div class="emoji">'+f.e+'</div><div class="label" style="color:'+(on?f.c:'#5f6470')+'">'+f.l+'</div></button>';});
+  h+='</div></div>';
+  h+='<button class="btn-primary" style="background:'+col+';margin-top:8px" onclick="addSet()">Registrar serie ✓</button></div>';
+  h+='<div class="timer-bar"><button class="timer-btn" onclick="adjTimer(-15)">−</button><div><div class="timer-display" id="timerDisp">'+fmtTime(timerRunning?timerLeft:timerSec)+'</div><div style="font-size:10px;color:#5f6470;text-align:center">descanso</div></div><button class="timer-btn" onclick="adjTimer(15)">+</button><button class="timer-btn" style="font-size:14px;'+(timerRunning?'background:#ef4444;border-color:#ef4444;color:#fff':'')+'" onclick="toggleTimer()">'+(timerRunning?'■':'▶')+'</button></div>';
+  app.innerHTML=h;
+}
+
+window.adjW=d=>{logW=Math.max(0,logW+d);render()};
+window.adjR=d=>{logR=Math.max(1,logR+d);render()};
+window.closeEx=()=>{activeEx=null;stopTimer();render()};
+window.addSet=()=>{curSession.exercises[activeEx].sets.push({w:logW,r:logR,f:logF,t:new Date().toISOString()});startTimer();render()};
+window.applySug=type=>{logW=Math.max(0,logW+(type==="up"?2.5:-2.5));render()};
+
+function fmtTime(s){const m=Math.floor(s/60);const ss=s%60;return m+':'+(ss<10?'0':'')+ss}
+function startTimer(){stopTimer();timerLeft=timerSec;timerRunning=true;
+  timerInterval=setInterval(()=>{timerLeft--;const d=$("timerDisp");if(d)d.textContent=fmtTime(timerLeft);
+  if(timerLeft<=0){stopTimer();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}render();}},1000);}
+function stopTimer(){timerRunning=false;clearInterval(timerInterval);timerInterval=null}
+window.toggleTimer=()=>{if(timerRunning){stopTimer();render()}else{startTimer();render()}};
+window.adjTimer=d=>{if(!timerRunning){timerSec=Math.max(15,timerSec+d);render()}else{timerLeft=Math.max(1,timerLeft+d);const dd=$("timerDisp");if(dd)dd.textContent=fmtTime(timerLeft)}};
+
+window.showDetail=i=>{detailIdx=i;render()};
+window.closeDetail=()=>{detailIdx=null;render()};
+window.deleteSession=i=>{if(!confirm("¿Eliminar esta sesión?"))return;sessions.splice(i,1);saveSessions();detailIdx=null;render()};
+
+function renderDetail(){
+  const s=sessions[detailIdx];const d=new Date(s.date);
+  let h='<button class="back-btn" onclick="closeDetail()">← Volver</button>';
+  h+='<div style="font-weight:800;font-size:22px;margin-bottom:4px">'+d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})+'</div>';
+  if(s.notes)h+='<div class="card"><div style="font-weight:600;margin-bottom:4px;font-size:13px">Notas:</div><div style="font-size:13px;color:#9a9fac">'+s.notes+'</div></div>';
+  s.exercises.filter(e=>e.sets.length>0).forEach(ex=>{const g=GROUPS.find(x=>x.id===ex.groupId);const col=g?g.color:"#fff";
+    h+='<div class="card"><div style="font-weight:700;font-size:14px;color:'+col+';margin-bottom:8px">'+ex.name+(ex.ps?' (por lado)':'')+'</div>';
+    ex.sets.forEach((s,j)=>{const f=FEELS.find(x=>x.v===s.f);
+      h+='<div class="set-row"><span class="sn">#'+(j+1)+'</span><span class="sw">'+(s.w>0?s.w+' kg':'—')+'</span><span class="sr">× '+s.r+'</span><span class="sf">'+(f?f.e:'')+'</span><span class="sl">'+(f?f.l:'')+'</span></div>';});
+    h+='</div>';});
+  h+='<div class="delete-zone"><button class="btn-delete" onclick="deleteSession('+detailIdx+')">Eliminar sesión</button></div>';
+  app.innerHTML=h;
+}
+
+function renderProgress(){
+  let h='<div class="main-title">Progresión</div><div class="subtitle" style="margin-bottom:16px">Evolución por ejercicio</div>';
+  let any=false;
+  GROUPS.forEach(g=>{
+    const hasData=g.exercises.some(ex=>getExHistory(ex.id).length>0);if(!hasData)return;any=true;
+    h+='<div class="group-label" style="color:'+g.color+'">'+g.icon+' '+g.name+'</div>';
+    g.exercises.forEach(ex=>{
+      const hist=getExHistory(ex.id);if(!hist.length)return;
+      const trend=getTrend(ex.id);
+      const th=trend==="up"?'<span class="trend up">↑ Subiendo</span>':trend==="down"?'<span class="trend down">↓ Bajando</span>':trend==="flat"?'<span class="trend flat">= Estable</span>':"";
+      const maxW=Math.max(...hist.map(e=>e.maxW),1);
+      const current=hist[hist.length-1].maxW,first=hist[0].maxW,diff=current-first;
+      const diffStr=diff>0?'+'+diff:''+diff;
+      h+='<div class="prog-ex"><div class="title">'+ex.name+' '+th+'</div>';
+      h+='<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>Actual: <b>'+current+' kg</b></span><span style="color:'+(diff>0?'#22c55e':diff<0?'#ef4444':'#fbbf24')+'">'+diffStr+' kg desde inicio</span></div>';
+      const last10=hist.slice(-10);
+      h+='<div class="prog-history">';
+      last10.forEach(e=>{const pct=maxW>0?(e.maxW/maxW)*100:0;const fc=FEELS.find(f=>f.v===Math.round(e.avgF));
+        h+='<div class="prog-col" style="height:'+Math.max(pct,8)+'%;background:'+(fc?fc.c:g.color)+'"></div>';});
+      h+='</div>';
+      h+='<div style="font-size:10px;color:#5f6470;margin-top:4px;display:flex;justify-content:space-between"><span>'+(last10.length?new Date(last10[0].date).toLocaleDateString("es-ES",{day:"numeric",month:"short"}):'')+'</span><span>Últimas '+last10.length+' sesiones</span><span>'+(last10.length?new Date(last10[last10.length-1].date).toLocaleDateString("es-ES",{day:"numeric",month:"short"}):'')+'</span></div>';
+      h+='</div>';});});
+  if(!any)h+='<div class="card" style="text-align:center;color:#7a7f8a;padding:32px">Completa tu primera sesión para ver la progresión</div>';
+  app.innerHTML=h;
+}
+
+function renderPlan(){
+  let h='<div class="main-title">Plan de entreno</div><div class="subtitle" style="margin-bottom:16px">Añade o elimina ejercicios</div>';
+  GROUPS.forEach((g,gi)=>{
+    h+='<div class="group-label" style="color:'+g.color+'">'+g.icon+' '+g.name+'</div><div class="card" style="margin-top:4px">';
+    g.exercises.forEach((ex,ei)=>{const lw=getLastWeight(ex.id);
+      const wl=lw!==null?lw+' kg (último)':ex.dw+' kg (ref)';
+      h+='<div class="plan-row"><div class="name">'+ex.name+(ex.ps?' ⇄':'')+'</div><div class="weight">'+wl+'</div><button class="btn-remove" onclick="removeEx('+gi+','+ei+')">×</button></div>';});
+    h+='<div class="add-form"><input id="nn'+gi+'" placeholder="Nuevo ejercicio..."><input id="nw'+gi+'" type="number" placeholder="kg" style="width:55px;flex:none"><input id="nr'+gi+'" type="number" placeholder="Reps" style="width:55px;flex:none"><button class="btn-sm" style="background:'+g.color+'" onclick="addEx('+gi+')">+</button></div></div>';
+  });
+  h+='<div style="margin-top:24px"><button class="btn-primary" style="background:#2a2d38" onclick="resetPlan()">Restaurar plan original</button></div>';
+  app.innerHTML=h;
+}
+
+window.removeEx=(gi,ei)=>{if(!confirm('¿Quitar '+GROUPS[gi].exercises[ei].name+'?'))return;GROUPS[gi].exercises.splice(ei,1);savePlan();render()};
+window.addEx=gi=>{const name=$('nn'+gi).value.trim();if(!name)return;const w=+($('nw'+gi).value)||0;const r=+($('nr'+gi).value)||10;
+  GROUPS[gi].exercises.push({id:name.toLowerCase().replace(/[^a-z0-9]/g,'')+'_'+Date.now(),name,dw:w,dr:r});savePlan();render()};
+window.resetPlan=()=>{if(!confirm('Restaurar ejercicios originales?'))return;GROUPS=JSON.parse(JSON.stringify(DEFAULT_GROUPS));savePlan();render()};
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
